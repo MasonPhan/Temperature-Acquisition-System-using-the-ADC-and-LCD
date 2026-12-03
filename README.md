@@ -16,6 +16,8 @@ ADC resolution:
 
 Sensor Transfer Function:
  
-  T = 10((9/5)*(Vadc/0.01) + 32) = 1800 * Vadc + 320
+  T
+  
+      = 10((9/5)*(Vadc/0.01) + 32) = 1800 * Vadc + 320
       
       = (5940 * ADC/4096) + 320
