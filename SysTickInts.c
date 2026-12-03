@@ -32,7 +32,8 @@ void EndCritical(long sr);    // restore I bit to previous value
 void WaitForInterrupt(void);  // low power mode
 
 volatile uint32_t ADCvalue;
-
+volatile uint32_t MailBox;
+volatile uint32_t MailBoxFlag = 0;
 // **************SysTick_Init*********************
 // Initialize SysTick periodic interrupts
 // Input: interrupt period
@@ -50,7 +51,11 @@ void SysTick_Init(uint32_t period) {
 	ADC0_InitSWTriggerSeq3_Ch8();        // initialize ADC sample PE5/A8
 
 	Counts = 0;
-
+	
+	SYSCTL_RCGCGPIO_R |= 0x20;
+	GPIO_PORTF_DIR_R |= 0x04;
+	GPIO_PORTF_DEN_R |= 0x04;
+		
 	NVIC_ST_CTRL_R = 0;                  // disable SysTick during setup
 	NVIC_ST_RELOAD_R = period - 1;       // maximum reload value
 	NVIC_ST_CURRENT_R = 0;               // any write to current clears it
@@ -63,9 +68,16 @@ void SysTick_Init(uint32_t period) {
 }
 
 void SysTick_Handler() {
+	GPIO_PORTF_DATA_R ^= 0x04;
 	ADCvalue = ADC0_InSeq3();
+	MailBoxFlag = 1;
 }
 
 uint32_t SysTick_Mailbox() {
+	if (MailBoxFlag){
+	MailBoxFlag = 0;
+	GPIO_PORTF_DATA_R ^= 0x04;
 	return ADCvalue;
+	}
+	return 0;
 }
