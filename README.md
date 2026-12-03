@@ -7,9 +7,15 @@ at 10 Hz using a 12-bit ADC and SysTick timer interrupts, converts the reading i
 LCD.
 ADC resolution is the smallest change in analog input voltage that an analog-to-digital converter (ADC) can distinguish and represent as a change in its 
 digital output code. This is calculated using the Max Voltage and the number of bits.
+
 ADC resolution:
+  
   Vmax = 3.3v and n = 12 bits (4096 steps)
+    
     Vmin = 3.3/4096 = 0.805 mV/counts
+
 Sensor Transfer Function:
+ 
   T = 10((9/5)*(Vadc/0.01) + 32) = 1800 * Vadc + 320
+      
       = (5940 * ADC/4096) + 320
