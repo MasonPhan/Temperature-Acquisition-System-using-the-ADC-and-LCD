@@ -158,7 +158,12 @@ void LCD_OutCmd(unsigned char command) {
 // Input: pointer to a NULL-terminated string to be transferred
 // Output: none
 void LCD_OutString(char *ptr) {
-
+	int i = 0;
+	while(*(ptr+i) != '\0')
+	{
+		LCD_OutChar(*(ptr+i));
+		i++;
+	}
 }
 
 //-----------------------LCD_OutUDec-----------------------
@@ -169,19 +174,14 @@ void LCD_OutString(char *ptr) {
 void LCD_OutUDec(uint32_t n) {
 // This function uses recursion to convert decimal number
 //   of unspecified length as an ASCII string
-
+	if(n >= 10){
+		LCD_OutUDec(n/10);
+		n = n%10;
+	}
+		LCD_OutChar(n + '0');
+	}
 }
 
-//-----------------------LCD_OutUHex-----------------------
-// Output a 32-bit number in unsigned hexadecimal format
-// Input: 32-bit number to be transferred
-// Output: none
-// Variable format 1 to 8 digits with no space before or after
-void LCD_OutUHex(uint32_t number) {
-// This function uses recursion to convert the number of
-//   unspecified length as an ASCII string
-
-}
 
 // -----------------------LCD_OutUFix----------------------
 // Output characters to LCD display in fixed-point format
@@ -194,6 +194,23 @@ void LCD_OutUHex(uint32_t number) {
 //       123,  then output "0.123 "
 //       9999, then output "9.999 "
 //       9999, then output "*.*** "
+char lcd_digit;
 void LCD_OutUFix(uint32_t number) {
-
+	int i;
+		if(number > 9999){
+			LCD_OutString("***.* ");
+		}
+		else{
+		uint32_t integer_part = number / 10; // integer part (0 to 999)
+		uint32_t fractional_part = number % 10; // fractional part (0 to 9)
+		if (integer_part >= 100) {
+			LCD_OutChar((integer_part / 100) + '0');
+			LCD_OutChar(((integer_part / 10) % 10) + '0');
+		} else if (integer_part >= 10) {
+			LCD_OutChar((integer_part / 10) + '0');
+		}
+			LCD_OutChar((integer_part % 10) + '0');
+		LCD_OutChar('.'); // Output decimal point
+		// Output fractional part as a single digit
+		LCD_OutChar(fractional_part + '0')	
 }
